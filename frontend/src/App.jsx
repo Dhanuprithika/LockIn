@@ -13,7 +13,7 @@ import { Roadmap } from './pages/Roadmap';
 
 // Route Guard Layout
 const AppLayout = () => {
-  const { profile } = useApp();
+  const { profile, isOfflineMode } = useApp();
   const location = useLocation();
   const [assistantOpen, setAssistantOpen] = useState(false);
 
@@ -37,6 +37,14 @@ const AppLayout = () => {
 
       {/* 2. Main Scrollable Content Area */}
       <main className="flex-1 md:pl-[240px] pb-24 md:pb-12 min-w-0 transition-all">
+        {isOfflineMode && (
+          <div className="px-6 sm:px-8 pt-4 pb-0 max-w-6xl mx-auto flex items-center justify-end">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-muted/10 text-amber-muted border border-amber-muted/30">
+              <span className="w-1.5 h-1.5 rounded-full bg-amber-muted"></span>
+              Offline mode
+            </span>
+          </div>
+        )}
         <div className="p-6 sm:p-8 max-w-6xl mx-auto">
           <Routes>
             <Route path="/" element={<Home />} />

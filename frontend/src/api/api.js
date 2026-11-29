@@ -29,9 +29,23 @@ export function safeParseJSON(text, fallback) {
 const delay = (ms = 900) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export async function recommendCareers(context) {
-  await delay();
+  try {
+    const res = await fetch(`${BASE_URL}/careers/recommend`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(context)
+    });
+    if (res.ok) {
+      const data = await res.json();
+      return data;
+    }
+  } catch (err) {}
+
+  await delay(400);
   return {
-    recommendations: MOCK_RECOMMENDATIONS
+    recommendations: MOCK_RECOMMENDATIONS,
+    isRealGemini: false,
+    offlineMode: true
   };
 }
 
@@ -46,7 +60,21 @@ function shuffleArray(arr) {
 }
 
 export async function generateAssessment(context = {}, count = 10) {
-  await delay();
+  try {
+    const res = await fetch(`${BASE_URL}/assessment/generate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ context, count })
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (data.questions && data.questions.length >= count) {
+        return data;
+      }
+    }
+  } catch (err) {}
+
+  await delay(400);
 
   // 1. Gather all asked IDs to avoid repeating
   const askedIds = new Set();
@@ -193,7 +221,19 @@ export async function generateAssessment(context = {}, count = 10) {
 }
 
 export async function analyseGaps(context, questions, answers) {
-  await delay();
+  try {
+    const res = await fetch(`${BASE_URL}/assessment/analyse`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ context, questions, answers })
+    });
+    if (res.ok) {
+      const data = await res.json();
+      return data;
+    }
+  } catch (err) {}
+
+  await delay(400);
   
   // Calculate real score from answers
   let correctCount = 0;
@@ -241,16 +281,40 @@ export async function analyseGaps(context, questions, answers) {
 }
 
 export async function generateRoadmap(context) {
-  await delay();
+  try {
+    const res = await fetch(`${BASE_URL}/roadmap/generate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(context)
+    });
+    if (res.ok) {
+      const data = await res.json();
+      return data;
+    }
+  } catch (err) {}
+
+  await delay(400);
   return {
-    roadmap: JSON.parse(JSON.stringify(MOCK_ROADMAP_12WEEKS))
+    roadmap: JSON.parse(JSON.stringify(MOCK_ROADMAP_12WEEKS)),
+    isRealGemini: false,
+    offlineMode: true
   };
 }
 
 export async function adaptRoadmap(context, miniScore = 2) {
-  await delay();
-  
-  // Adapt remaining milestones only (milestone 1 is completed)
+  try {
+    const res = await fetch(`${BASE_URL}/roadmap/adapt`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...context, miniScore })
+    });
+    if (res.ok) {
+      const data = await res.json();
+      return data;
+    }
+  } catch (err) {}
+
+  await delay(400);
   const changes = [
     'Reinforced Statistics & SQL exercises in Weeks 4-6',
     'Added practical query optimization tasks',
@@ -264,13 +328,26 @@ export async function adaptRoadmap(context, miniScore = 2) {
       weak: ['Statistics'],
       missing: []
     },
-    insight: 'Your milestone check showed great improvement in SQL queries. Keep this momentum into Weeks 4-6.'
+    insight: 'Your milestone check showed great improvement in SQL queries. Keep this momentum into Weeks 4-6.',
+    isRealGemini: false,
+    offlineMode: true
   };
 }
 
 export async function mentorChat({ message, context }) {
-  await delay();
-  
+  try {
+    const res = await fetch(`${BASE_URL}/agent/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message, context })
+    });
+    if (res.ok) {
+      const data = await res.json();
+      return data;
+    }
+  } catch (err) {}
+
+  await delay(400);
   const lower = (message || '').toLowerCase();
   let reply = MOCK_MENTOR_REPLY.reply;
   let suggestAdapt = false;
@@ -294,7 +371,9 @@ export async function mentorChat({ message, context }) {
   return {
     reply,
     suggestAdapt,
-    quickReplies
+    quickReplies,
+    isRealGemini: false,
+    offlineMode: true
   };
 }
 

@@ -46,9 +46,27 @@ export const AppProvider = ({ children }) => {
     }
   });
 
+  const [isOfflineMode, setIsOfflineMode] = useState(false);
+
   // Track whether initial hydration from backend has completed or was attempted
   const hasHydratedRef = useRef(false);
   const debounceTimerRef = useRef(null);
+
+  // Check backend health & offline mode
+  useEffect(() => {
+    fetch('/api/health')
+      .then((res) => res.json())
+      .then((data) => {
+        if (data && (data.gemini === 'offline_fallback' || !data.ok)) {
+          setIsOfflineMode(true);
+        } else {
+          setIsOfflineMode(false);
+        }
+      })
+      .catch(() => {
+        setIsOfflineMode(true);
+      });
+  }, []);
 
   // 1. On App Load: if userId exists, hydrate from GET /api/student/:id
   useEffect(() => {
@@ -282,6 +300,8 @@ export const AppProvider = ({ children }) => {
       value={{
         ...state,
         userId,
+        isOfflineMode,
+        setIsOfflineMode,
         updateProfile,
         setTargetRole,
         setAssessmentResults,
