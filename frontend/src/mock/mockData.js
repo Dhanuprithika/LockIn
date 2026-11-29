@@ -59,90 +59,285 @@ export const ALL_CAREER_ROLES = [
 ];
 
 export const MOCK_QUESTIONS = [
+  // --- Python (10 MCQs) ---
   {
-    id: 'q1',
+    id: 'py1',
     skill: 'Python',
-    question: 'What is the time complexity of looking up a key in a standard Python dictionary?',
-    options: ['O(1) on average', 'O(n) always', 'O(log n)', 'O(n^2)'],
+    question: 'What is the average time complexity of looking up a key in a standard Python dictionary?',
+    options: ['O(1)', 'O(n)', 'O(log n)', 'O(n^2)'],
     correctIndex: 0
   },
   {
-    id: 'q2',
+    id: 'py2',
     skill: 'Python',
-    question: 'Which built-in function returns an iterator of tuples containing elements from each iterable?',
+    question: 'Which built-in function returns an iterator of tuples pairing elements from each iterable?',
     options: ['map()', 'zip()', 'enumerate()', 'filter()'],
     correctIndex: 1
   },
   {
-    id: 'q3',
+    id: 'py3',
     skill: 'Python',
-    question: 'How are arguments passed in Python function calls?',
+    question: 'How are function arguments passed in Python?',
     options: ['Pass by value only', 'Pass by reference only', 'Pass by assignment (object reference)', 'Pass by copy'],
     correctIndex: 2
   },
   {
-    id: 'q4',
+    id: 'py4',
     skill: 'Python',
-    question: 'What is the difference between a list and a tuple in Python?',
-    options: ['Lists are immutable, tuples are mutable', 'Lists are mutable, tuples are immutable', 'Lists cannot store strings', 'There is no difference'],
+    question: 'What is the fundamental difference between a list and a tuple in Python?',
+    options: ['Lists are immutable, tuples are mutable', 'Lists are mutable, tuples are immutable', 'Lists cannot store multiple data types', 'Tuples cannot be indexed'],
     correctIndex: 1
   },
   {
-    id: 'q5',
+    id: 'py5',
+    skill: 'Python',
+    question: 'What keyword turns a standard Python function into a generator?',
+    options: ['yield', 'generate', 'return', 'next'],
+    correctIndex: 0
+  },
+  {
+    id: 'py6',
+    skill: 'Python',
+    question: 'Which Python mechanism is responsible for preventing multiple native threads from executing Python bytecodes at once?',
+    options: ['Garbage Collector (GC)', 'Global Interpreter Lock (GIL)', 'Process Lock (PL)', 'Asyncio Event Loop'],
+    correctIndex: 1
+  },
+  {
+    id: 'py7',
+    skill: 'Python',
+    question: 'What does the `*args` and `**kwargs` syntax in a function definition allow?',
+    options: [
+      'Variable positional arguments and variable keyword arguments',
+      'Pointer dereferencing and address assignment',
+      'Mandatory keyword arguments and type constraints',
+      'Mathematical multiplication and power operations'
+    ],
+    correctIndex: 0
+  },
+  {
+    id: 'py8',
+    skill: 'Python',
+    question: 'What is the output of `[i * 2 for i in range(4) if i % 2 == 0]`?',
+    options: ['[0, 2, 4, 6]', '[0, 4]', '[2, 6]', '[0, 2]'],
+    correctIndex: 1
+  },
+  {
+    id: 'py9',
+    skill: 'Python',
+    question: 'In Python, what is the purpose of the `__init__` method in a class?',
+    options: ['To initialize an instance of the class', 'To destroy an object and free memory', 'To create a static method', 'To import parent class modules'],
+    correctIndex: 0
+  },
+  {
+    id: 'py10',
+    skill: 'Python',
+    question: 'What happens when you use a mutable default argument like `def append_to(item, target=[])`?',
+    options: [
+      'A new list is created each time the function is invoked',
+      'The same list is reused across successive invocations',
+      'Python throws a TypeError at definition time',
+      'The argument becomes read-only'
+    ],
+    correctIndex: 1
+  },
+
+  // --- Statistics (10 MCQs) ---
+  {
+    id: 'stat1',
     skill: 'Statistics',
     question: 'What does the p-value in a hypothesis test represent?',
     options: [
       'The probability that the null hypothesis is true',
       'The probability of observing data at least as extreme assuming the null hypothesis is true',
-      'The probability that the alternative hypothesis is true',
-      'The margin of error of the sample'
+      'The probability that the alternative hypothesis is false',
+      'The standard error of the observed sample'
     ],
     correctIndex: 1
   },
   {
-    id: 'q6',
+    id: 'stat2',
     skill: 'Statistics',
-    question: 'Which measure of central tendency is most robust to extreme outliers?',
-    options: ['Mean', 'Median', 'Mode', 'Variance'],
+    question: 'Which measure of central tendency is least sensitive to extreme outliers?',
+    options: ['Mean', 'Median', 'Mode', 'Midrange'],
     correctIndex: 1
   },
   {
-    id: 'q7',
+    id: 'stat3',
     skill: 'Statistics',
-    question: 'If two events A and B are independent, what is P(A and B)?',
-    options: ['P(A) + P(B)', 'P(A) * P(B)', 'P(A) / P(B)', 'P(A) - P(B)'],
+    question: 'If two events A and B are independent, what is the probability P(A and B)?',
+    options: ['P(A) + P(B)', 'P(A) * P(B)', 'P(A) / P(B)', 'P(A) + P(B) - P(A or B)'],
     correctIndex: 1
   },
   {
-    id: 'q8',
-    skill: 'SQL',
-    question: 'What is the key difference between WHERE and HAVING clauses in SQL?',
+    id: 'stat4',
+    skill: 'Statistics',
+    question: 'According to the Central Limit Theorem, what distribution does the sample mean approach as sample size n grows large?',
+    options: ['Uniform distribution', 'Normal distribution', 'Poisson distribution', 'Exponential distribution'],
+    correctIndex: 1
+  },
+  {
+    id: 'stat5',
+    skill: 'Statistics',
+    question: 'What constitutes a Type I error in statistical hypothesis testing?',
     options: [
-      'WHERE filters rows before aggregation; HAVING filters groups after aggregation',
-      'WHERE only works with numbers; HAVING works with text',
-      'HAVING is faster than WHERE',
-      'WHERE is used with JOIN; HAVING is used with SELECT'
+      'Rejecting a true null hypothesis (False Positive)',
+      'Failing to reject a false null hypothesis (False Negative)',
+      'Calculating the standard deviation incorrectly',
+      'Selecting an unrepresentative sample'
     ],
     correctIndex: 0
   },
   {
-    id: 'q9',
+    id: 'stat6',
+    skill: 'Statistics',
+    question: 'What is the relationship between Variance and Standard Deviation?',
+    options: [
+      'Standard Deviation is the square root of Variance',
+      'Variance is the square root of Standard Deviation',
+      'They are identical quantities measured in different units',
+      'Variance is twice the Standard Deviation'
+    ],
+    correctIndex: 0
+  },
+  {
+    id: 'stat7',
+    skill: 'Statistics',
+    question: 'In a standard normal distribution (Z-distribution), what are the mean and standard deviation?',
+    options: ['Mean = 0, Std Dev = 1', 'Mean = 1, Std Dev = 0', 'Mean = 0, Std Dev = 0', 'Mean = 100, Std Dev = 15'],
+    correctIndex: 0
+  },
+  {
+    id: 'stat8',
+    skill: 'Statistics',
+    question: 'What does a Pearson correlation coefficient of -0.85 indicate?',
+    options: [
+      'A strong negative linear relationship between two variables',
+      'A weak negative relationship between two variables',
+      'That one variable causes the other to decrease',
+      'No linear relationship between the variables'
+    ],
+    correctIndex: 0
+  },
+  {
+    id: 'stat9',
+    skill: 'Statistics',
+    question: 'What does Bayes theorem allow us to calculate?',
+    options: [
+      'Posterior probability from prior probability and likelihood',
+      'The sample size needed for an A/B test',
+      'The variance of an unknown population',
+      'The median of a continuous distribution'
+    ],
+    correctIndex: 0
+  },
+  {
+    id: 'stat10',
+    skill: 'Statistics',
+    question: 'What is the interquartile range (IQR)?',
+    options: [
+      'The difference between the 75th percentile (Q3) and the 25th percentile (Q1)',
+      'The difference between the maximum and minimum values in the sample',
+      'The average distance between the median and mean',
+      'The range encompassing 95% of data points'
+    ],
+    correctIndex: 0
+  },
+
+  // --- SQL (10 MCQs) ---
+  {
+    id: 'sql1',
     skill: 'SQL',
-    question: 'Which SQL constraint uniquely identifies each record in a database table?',
-    options: ['FOREIGN KEY', 'CHECK', 'PRIMARY KEY', 'DEFAULT'],
+    question: 'What is the primary difference between WHERE and HAVING clauses in SQL?',
+    options: [
+      'WHERE filters rows before aggregation; HAVING filters groups after aggregation',
+      'WHERE only works with numbers; HAVING only works with strings',
+      'HAVING is evaluated before FROM and WHERE',
+      'WHERE can be used with GROUP BY but HAVING cannot'
+    ],
+    correctIndex: 0
+  },
+  {
+    id: 'sql2',
+    skill: 'SQL',
+    question: 'Which SQL constraint uniquely identifies each record and does not allow NULL values?',
+    options: ['FOREIGN KEY', 'UNIQUE', 'PRIMARY KEY', 'CHECK'],
     correctIndex: 2
   },
   {
-    id: 'q10',
+    id: 'sql3',
     skill: 'SQL',
-    question: 'What does a LEFT JOIN return?',
+    question: 'What does a LEFT OUTER JOIN return?',
     options: [
-      'Only matching records from both tables',
-      'All records from left table, and matched records from right table',
-      'All records from right table only',
-      'All records from both tables regardless of match'
+      'Only records that have matching keys in both tables',
+      'All records from the left table, and matched values from the right table (NULL when no match)',
+      'All records from the right table only',
+      'A Cartesian product of all rows'
     ],
     correctIndex: 1
+  },
+  {
+    id: 'sql4',
+    skill: 'SQL',
+    question: 'What is the difference between UNION and UNION ALL in SQL?',
+    options: [
+      'UNION removes duplicate rows; UNION ALL retains all duplicates',
+      'UNION ALL removes duplicate rows; UNION retains all duplicates',
+      'UNION only works on tables with numeric columns',
+      'UNION ALL performs an automatic sorting operation'
+    ],
+    correctIndex: 0
+  },
+  {
+    id: 'sql5',
+    skill: 'SQL',
+    question: 'Which window function assigns a rank with no gaps in ranking values for ties?',
+    options: ['RANK()', 'DENSE_RANK()', 'ROW_NUMBER()', 'NTILE()'],
+    correctIndex: 1
+  },
+  {
+    id: 'sql6',
+    skill: 'SQL',
+    question: 'Which SQL statement is used to remove all rows from a table quickly without logging individual row deletions?',
+    options: ['DROP TABLE', 'TRUNCATE TABLE', 'DELETE ALL', 'REMOVE FROM'],
+    correctIndex: 1
+  },
+  {
+    id: 'sql7',
+    skill: 'SQL',
+    question: 'What does an INDEX on a database table do?',
+    options: [
+      'Speeds up data retrieval operations at the cost of additional storage and slower writes',
+      'Ensures data encryption on disk for sensitive fields',
+      'Automatically normalizes the table schema to 3NF',
+      'Prevents any duplicate rows from ever being inserted'
+    ],
+    correctIndex: 0
+  },
+  {
+    id: 'sql8',
+    skill: 'SQL',
+    question: 'How do you check for missing values in SQL?',
+    options: ['WHERE column = NULL', 'WHERE column IS NULL', 'WHERE column == NIL', 'WHERE ISNULL(column) = FALSE'],
+    correctIndex: 1
+  },
+  {
+    id: 'sql9',
+    skill: 'SQL',
+    question: 'What does the ACID property in relational databases stand for?',
+    options: [
+      'Atomicity, Consistency, Isolation, Durability',
+      'Accuracy, Concurrency, Integrity, Dependability',
+      'Asynchronous, Cached, Indexed, Distributed',
+      'Authorization, Control, Identification, Delegation'
+    ],
+    correctIndex: 0
+  },
+  {
+    id: 'sql10',
+    skill: 'SQL',
+    question: 'What is a Common Table Expression (CTE) in SQL defined with?',
+    options: ['WITH keyword', 'CREATE VIEW keyword', 'USING keyword', 'DECLARE keyword'],
+    correctIndex: 0
   }
 ];
 

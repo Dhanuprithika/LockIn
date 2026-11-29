@@ -46,7 +46,7 @@ export const Assessment = () => {
     setLoading(true);
     setLoadingMessage('Preparing your questions...');
     try {
-      const res = await generateAssessment({ targetRole }, 10);
+      const res = await generateAssessment({ targetRole, assessmentHistory }, 10);
       setQuestions(res.questions);
       setCurrentIndex(0);
       setUserAnswers({});
@@ -78,8 +78,9 @@ export const Assessment = () => {
           questions,
           userAnswers
         );
+        const askedIds = questions.map((q) => q.id);
         setResultsData(analysis);
-        setAssessmentResults(analysis);
+        setAssessmentResults({ ...analysis, askedIds });
         setView('results');
       } catch (e) {
         console.error(e);

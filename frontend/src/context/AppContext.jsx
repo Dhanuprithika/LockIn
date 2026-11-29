@@ -79,11 +79,12 @@ export const AppProvider = ({ children }) => {
     recordActivity();
   };
 
-  const setAssessmentResults = ({ skillScores, gaps, insight, overallScore }) => {
+  const setAssessmentResults = ({ skillScores, gaps, insight, overallScore, askedIds = [] }) => {
     const newEntry = {
       type: 'initial',
       scores: skillScores.reduce((acc, curr) => ({ ...acc, [curr.skill]: curr.score }), {}),
       overallScore,
+      askedIds,
       date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
     };
     setState((prev) => ({

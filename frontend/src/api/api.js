@@ -35,10 +35,95 @@ export async function recommendCareers(context) {
   };
 }
 
-export async function generateAssessment(context, count = 10) {
+// Fisher-Yates shuffle helper
+function shuffleArray(arr) {
+  const array = [...arr];
+  for (let i = array.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+  return array;
+}
+
+export async function generateAssessment(context = {}, count = 10) {
   await delay();
+
+  // Extract asked IDs from context.assessmentHistory
+  const askedIds = new Set();
+  if (Array.isArray(context.assessmentHistory)) {
+    context.assessmentHistory.forEach((item) => {
+      if (Array.isArray(item.askedIds)) {
+        item.askedIds.forEach((id) => askedIds.add(id));
+      }
+    });
+  } else if (context.assessmentHistory?.askedIds && Array.isArray(context.assessmentHistory.askedIds)) {
+    context.assessmentHistory.askedIds.forEach((id) => askedIds.add(id));
+  }
+
+  // Filter available questions excluding asked IDs
+  const availableQuestions = MOCK_QUESTIONS.filter((q) => !askedIds.has(q.id));
+
+  // Fallback to all questions if exhausted
+  const pool = availableQuestions.length >= count ? availableQuestions : MOCK_QUESTIONS;
+
+  // Group by skill
+  const bySkill = {
+    Python: [],
+    Statistics: [],
+    SQL: []
+  };
+
+  pool.forEach((q) => {
+    if (bySkill[q.skill]) {
+      bySkill[q.skill].push(q);
+    } else {
+      bySkill[q.skill] = [q];
+    }
+  });
+
+  // Shuffle questions within each skill bucket
+  const skills = Object.keys(bySkill);
+  skills.forEach((skill) => {
+    bySkill[skill] = shuffleArray(bySkill[skill]);
+  });
+
+  // Pick count questions mixing skills evenly
+  const selected = [];
+  const basePerSkill = Math.floor(count / skills.length);
+  let remainder = count % skills.length;
+
+  skills.forEach((skill) => {
+    const targetCount = basePerSkill + (remainder > 0 ? 1 : 0);
+    if (remainder > 0) remainder--;
+    const picked = bySkill[skill].slice(0, targetCount);
+    selected.push(...picked);
+  });
+
+  // If any skill fell short, fill from remaining questions in other pools
+  if (selected.length < count) {
+    const selectedIds = new Set(selected.map((q) => q.id));
+    const remaining = shuffleArray(pool.filter((q) => !selectedIds.has(q.id)));
+    selected.push(...remaining.slice(0, count - selected.length));
+  }
+
+  // Shuffle the final question order
+  const shuffledQuestions = shuffleArray(selected);
+
+  // Shuffle options for each question and update correctIndex
+  const questionsWithShuffledOptions = shuffledQuestions.map((q) => {
+    const originalCorrectOption = q.options[q.correctIndex];
+    const shuffledOptions = shuffleArray(q.options);
+    const newCorrectIndex = shuffledOptions.indexOf(originalCorrectOption);
+
+    return {
+      ...q,
+      options: shuffledOptions,
+      correctIndex: newCorrectIndex
+    };
+  });
+
   return {
-    questions: MOCK_QUESTIONS.slice(0, count)
+    questions: questionsWithShuffledOptions
   };
 }
 
