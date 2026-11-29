@@ -7,33 +7,22 @@ export default {
   theme: {
     extend: {
       colors: {
-        background: '#F7F8FC',
-        navy: {
-          DEFAULT: '#20243A',
-          light: '#2E3452',
-          dark: '#171A2B',
-          muted: '#636A84',
+        darkBg: {
+          main: '#0B1011',
+          sidebar: '#0D1314',
+          card: '#131B1C',
+          elevated: '#182324',
         },
-        primary: {
-          DEFAULT: '#7566E8',
-          hover: '#6353DF',
-          light: '#EAE7FB',
-          subtle: '#F2F0FD',
+        tealAccent: {
+          DEFAULT: '#54D6C2',
+          hover: '#42BFA8',
+          secondary: '#2EAA9A',
+          subtle: '#193A37',
         },
-        mutedGreen: {
-          DEFAULT: '#10B981',
-          light: '#E6F7F0',
-          dark: '#059669',
-        },
-        lavender: {
-          DEFAULT: '#EAE7FB',
-          subtle: '#F4F2FD',
-        },
-        cardBorder: '#EAEDF5',
-      },
-      boxShadow: {
-        card: '0 2px 10px rgba(32, 36, 58, 0.03), 0 1px 3px rgba(32, 36, 58, 0.02)',
-        'card-hover': '0 8px 24px rgba(32, 36, 58, 0.06), 0 2px 6px rgba(32, 36, 58, 0.03)',
+        textPrimary: '#F3F5F2',
+        textSecondary: '#A7B3B0',
+        textMuted: '#778582',
+        borderMuted: '#293536',
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],

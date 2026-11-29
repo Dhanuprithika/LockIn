@@ -4,15 +4,15 @@
 
 @layer base {
   body {
-    background-color: #F7F8FC;
-    color: #20243A;
+    background-color: #0B1011;
+    color: #F3F5F2;
   }
 }
 
-/* Custom subtle scrollbar */
+/* Custom subtle dark scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 
 ::-webkit-scrollbar-track {
@@ -20,10 +20,10 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #E5E7EB;
+  background: #293536;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #D1D5DB;
+  background: #3B4B4D;
 }

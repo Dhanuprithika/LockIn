@@ -12,10 +12,10 @@ interface CircularProgressProps {
 
 export const CircularProgress: React.FC<CircularProgressProps> = ({
   percentage,
-  size = 110,
-  strokeWidth = 9,
-  color = '#7566E8', // Primary violet
-  trackColor = '#EAE7FB',
+  size = 100,
+  strokeWidth = 8,
+  color = '#54D6C2', // Primary teal
+  trackColor = '#193A37', // Soft teal background track
   label,
   sublabel
 }) => {
@@ -57,18 +57,18 @@ export const CircularProgress: React.FC<CircularProgressProps> = ({
 
         {/* Center percentage label */}
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-          <span className="text-xl font-bold text-navy leading-none">
+          <span className="text-xl font-bold text-textPrimary leading-none">
             {percentage}%
           </span>
           {sublabel && (
-            <span className="text-[10px] font-medium text-navy-muted uppercase tracking-wider mt-1">
+            <span className="text-[10px] font-medium text-textMuted uppercase tracking-wider mt-1">
               {sublabel}
             </span>
           )}
         </div>
       </div>
       {label && (
-        <span className="mt-2 text-xs font-medium text-navy text-center">
+        <span className="mt-2 text-xs font-medium text-textSecondary text-center">
           {label}
         </span>
       )}
