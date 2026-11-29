@@ -37,13 +37,9 @@ export const Onboarding = () => {
   const [year, setYear] = useState('3rd Year');
 
   const [skillSearch, setSkillSearch] = useState('');
-  const [selectedSkills, setSelectedSkills] = useState([
-    { name: 'Python', level: 'Beginner' }
-  ]);
+  const [selectedSkills, setSelectedSkills] = useState([]);
 
-  const [selectedInterests, setSelectedInterests] = useState([
-    'Artificial Intelligence', 'Web Development', 'Problem Solving'
-  ]);
+  const [selectedInterests, setSelectedInterests] = useState([]);
 
   const [hoursPerWeek, setHoursPerWeek] = useState(10);
   const [timelineWeeks, setTimelineWeeks] = useState(12);

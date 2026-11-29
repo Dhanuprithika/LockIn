@@ -71,7 +71,7 @@ export async function analyseGaps(context, questions, answers) {
     const ratio = outOf > 0 ? score / outOf : 0;
     let status = 'missing';
     if (ratio >= 0.7) status = 'strong';
-    else if (ratio >= 0.3) status = 'weak';
+    else if (ratio >= 0.4) status = 'weak';
     return { skill, score, outOf, status };
   });
 
