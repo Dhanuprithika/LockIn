@@ -23,7 +23,6 @@ Developed for the **Build Your Career AI Hackathon** organised by **UnsaidTalks 
   - [Frontend Setup](#frontend-setup)
   - [Backend Setup](#backend-setup)
 - [API Documentation](#-api-documentation)
-- [Screenshots & UI Walkthrough](#-screenshots--ui-walkthrough)
 - [Demo Video](#-demo-video)
 - [Feature Implementation Status](#-feature-implementation-status)
 - [Future Enhancements](#-future-enhancements)
@@ -248,25 +247,11 @@ Key route specifications will cover:
 
 ---
 
-## 📸 Screenshots & UI Walkthrough
-
-*(Screenshots will be added upon UI completion)*
-
-| Dashboard View | Career Discovery & Roadmap |
-|:---:|:---:|
-| ![Dashboard Placeholder](docs/screenshots/dashboard_placeholder.png) | ![Roadmap Placeholder](docs/screenshots/roadmap_placeholder.png) |
-
-| Skill Assessment & Gap Analysis | Project Hub & AI Agent |
-|:---:|:---:|
-| ![Assessment Placeholder](docs/screenshots/assessment_placeholder.png) | ![Agent Placeholder](docs/screenshots/agent_placeholder.png) |
-
----
-
 ## 🎥 Demo Video
 
-[![Watch the Demo](https://img.shields.io/badge/Demo%20Video-Watch%20on%20YouTube-red?style=for-the-badge&logo=youtube)](https://youtube.com/)
+[![Watch the Demo Video](https://img.shields.io/badge/Demo%20Video-Watch%20on%20Google%20Drive-blue?style=for-the-badge&logo=googledrive&logoColor=white)](https://drive.google.com/file/d/1FFVJFGOSWldjwLgkz6I8iHVxz81_y5pC/view?usp=sharing)
 
-*(Demo video link will be updated following final recording)*
+Watch the full walkthrough here: [LOCKIN Demonstration Video](https://drive.google.com/file/d/1FFVJFGOSWldjwLgkz6I8iHVxz81_y5pC/view?usp=sharing)
 
 ---
 
