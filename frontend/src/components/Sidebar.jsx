@@ -14,9 +14,9 @@ export const Sidebar = () => {
   ];
 
   const handleReset = () => {
-    if (window.confirm('Are you sure you want to reset your profile and restart onboarding?')) {
+    if (window.confirm('Are you sure you want to reset your profile and restart from the beginning?')) {
       resetProfile();
-      window.location.href = '/onboarding';
+      window.location.href = '/';
     }
   };
 
