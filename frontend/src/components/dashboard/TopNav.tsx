@@ -4,30 +4,34 @@ import { StudentProfile } from '../../types/dashboard';
 
 interface TopNavProps {
   student: StudentProfile;
+  activeRoute: string;
   onNavigate?: (page: string) => void;
   onOpenMobileMenu?: () => void;
 }
 
 export const TopNav: React.FC<TopNavProps> = ({
   student,
+  activeRoute,
   onNavigate,
   onOpenMobileMenu
 }) => {
   const [profileOpen, setProfileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
 
+  const isCareerDiscoveryActive = activeRoute === 'career-discovery';
+
   return (
-    <header className="sticky top-0 z-30 bg-darkBg-main/90 backdrop-blur-md border-b border-borderMuted h-16">
+    <header className="sticky top-0 z-30 bg-darkBg-main/90 backdrop-blur-md border-b border-borderMuted h-14">
       <div className="h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between">
         
         {/* Left Mobile Menu Toggle */}
         <div className="flex items-center gap-3 lg:hidden">
           <button
             onClick={onOpenMobileMenu}
-            className="p-2 rounded-lg text-textSecondary hover:text-textPrimary hover:bg-darkBg-card border border-borderMuted"
+            className="p-1.5 rounded-lg text-textSecondary hover:text-textPrimary hover:bg-darkBg-card border border-borderMuted"
             aria-label="Open navigation menu"
           >
-            <Menu className="w-5 h-5" />
+            <Menu className="w-4 h-4" />
           </button>
           <span className="text-base font-bold text-textPrimary tracking-tight">
             Lock<span className="text-tealAccent">In</span>
@@ -38,15 +42,19 @@ export const TopNav: React.FC<TopNavProps> = ({
         <div className="hidden lg:block"></div>
 
         {/* Right Navigation & Controls */}
-        <div className="flex items-center gap-3 sm:gap-4">
+        <div className="flex items-center gap-2.5 sm:gap-3.5">
           
-          {/* Career Discovery Shortcut */}
+          {/* Career Discovery Shortcut (Only active/highlighted when on career-discovery route) */}
           <button
             onClick={() => onNavigate?.('career-discovery')}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold text-tealAccent bg-tealAccent-subtle/70 hover:bg-tealAccent-subtle border border-tealAccent/30 transition-colors"
+            className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+              isCareerDiscoveryActive
+                ? 'text-tealAccent bg-tealAccent-subtle/90 border border-tealAccent/30'
+                : 'text-textSecondary hover:text-textPrimary bg-darkBg-card hover:bg-darkBg-elevated border border-borderMuted'
+            }`}
             title="Explore Career Paths"
           >
-            <Compass className="w-3.5 h-3.5 text-tealAccent" />
+            <Compass className={`w-3.5 h-3.5 ${isCareerDiscoveryActive ? 'text-tealAccent' : 'text-textMuted'}`} />
             <span className="hidden sm:inline">Career Discovery</span>
           </button>
 
@@ -54,7 +62,7 @@ export const TopNav: React.FC<TopNavProps> = ({
           <div className="relative">
             <button
               onClick={() => setNotifOpen(!notifOpen)}
-              className="p-2 rounded-lg text-textSecondary hover:text-textPrimary hover:bg-darkBg-card transition-colors relative border border-transparent hover:border-borderMuted"
+              className="p-1.5 rounded-lg text-textSecondary hover:text-textPrimary hover:bg-darkBg-card transition-colors relative border border-transparent hover:border-borderMuted"
               aria-label="Notifications"
             >
               <Bell className="w-4 h-4" />
@@ -81,28 +89,28 @@ export const TopNav: React.FC<TopNavProps> = ({
             )}
           </div>
 
-          <div className="h-5 w-[1px] bg-borderMuted"></div>
+          <div className="h-4 w-[1px] bg-borderMuted"></div>
 
           {/* Student Profile & Dropdown */}
           <div className="relative">
             <button
               onClick={() => setProfileOpen(!profileOpen)}
-              className="flex items-center gap-2.5 p-1 rounded-xl hover:bg-darkBg-card transition-colors border border-transparent hover:border-borderMuted"
+              className="flex items-center gap-2 p-1 rounded-lg hover:bg-darkBg-card transition-colors border border-transparent hover:border-borderMuted"
             >
               <img
                 src={student.avatarUrl}
                 alt={student.name}
-                className="w-7 h-7 rounded-full object-cover ring-1 ring-tealAccent/40"
+                className="w-6 h-6 rounded-full object-cover ring-1 ring-tealAccent/40"
               />
               <div className="hidden md:flex flex-col text-left">
                 <span className="text-xs font-semibold text-textPrimary leading-none">
                   {student.name}
                 </span>
                 <span className="text-[10px] text-textMuted mt-0.5 leading-none">
-                  Student
+                  Student (Demo)
                 </span>
               </div>
-              <ChevronDown className="w-3.5 h-3.5 text-textMuted hidden md:inline" />
+              <ChevronDown className="w-3 h-3 text-textMuted hidden md:inline" />
             </button>
 
             {profileOpen && (
