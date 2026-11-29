@@ -13,18 +13,18 @@ export const Home = () => {
     profile,
     targetRole,
     timelineWeeks,
-    completedTasks,
+    completedTasks = [],
     streak,
     roadmap,
     currentMilestone,
     toggleTask,
-    skillScores,
+    skillScores = [],
     insight,
     setCurrentPage
   } = useApp();
 
   useEffect(() => {
-    setCurrentPage('/');
+    setCurrentPage('/home');
   }, [setCurrentPage]);
 
   // Current milestone tasks

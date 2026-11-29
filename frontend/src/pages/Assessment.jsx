@@ -262,7 +262,7 @@ export const Assessment = () => {
 
               {/* Grid of SkillScoreCards */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                {resultsData.skillScores.map((s, idx) => (
+                {(resultsData.skillScores || []).map((s, idx) => (
                   <div
                     key={idx}
                     className="bg-card border border-border rounded-card p-5 flex flex-col justify-between space-y-3"

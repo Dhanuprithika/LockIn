@@ -114,7 +114,7 @@ export const Careers = () => {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {recommendations.map((item, idx) => (
+            {(recommendations || []).map((item, idx) => (
               <RoleCard
                 key={item.role}
                 role={item.role}

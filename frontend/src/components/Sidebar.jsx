@@ -7,7 +7,7 @@ export const Sidebar = () => {
   const { profile, resetProfile } = useApp();
 
   const navItems = [
-    { label: 'Home', path: '/', icon: LayoutGrid },
+    { label: 'Home', path: '/home', icon: LayoutGrid },
     { label: 'Careers', path: '/careers', icon: Compass },
     { label: 'Assessment', path: '/assessment', icon: ClipboardCheck },
     { label: 'Roadmap', path: '/roadmap', icon: Map },
@@ -41,7 +41,7 @@ export const Sidebar = () => {
                 <NavLink
                   key={item.path}
                   to={item.path}
-                  end={item.path === '/'}
+                  end={item.path === '/home'}
                   className={({ isActive }) =>
                     `flex items-center gap-3 px-3.5 py-3 rounded-lg text-xs font-medium transition-colors ${
                       isActive
@@ -88,7 +88,7 @@ export const Sidebar = () => {
             <NavLink
               key={item.path}
               to={item.path}
-              end={item.path === '/'}
+              end={item.path === '/home'}
               className={({ isActive }) =>
                 `flex flex-col items-center justify-center gap-1 py-1 px-3 rounded-lg transition-colors ${
                   isActive ? 'text-teal' : 'text-muted'

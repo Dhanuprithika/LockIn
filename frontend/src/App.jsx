@@ -5,6 +5,7 @@ import { Sidebar } from './components/Sidebar';
 import { AssistantButton } from './components/AssistantButton';
 import { AssistantPanel } from './components/AssistantPanel';
 
+import { Landing } from './pages/Landing';
 import { Onboarding } from './pages/Onboarding';
 import { Home } from './pages/Home';
 import { Careers } from './pages/Careers';
@@ -17,17 +18,27 @@ const AppLayout = () => {
   const location = useLocation();
   const [assistantOpen, setAssistantOpen] = useState(false);
 
-  // If no profile exists and not on onboarding, redirect
-  if (!profile && location.pathname !== '/onboarding') {
-    return <Navigate to="/onboarding" replace />;
+  // 1. Landing Page on "/":
+  // Shown only when no profile exists. If a profile exists, "/" redirects to "/home".
+  if (location.pathname === '/') {
+    if (profile) {
+      return <Navigate to="/home" replace />;
+    }
+    return <Landing />;
   }
 
-  // Onboarding screen has NO sidebar and NO floating assistant
+  // 2. Onboarding on "/onboarding":
+  // If profile already exists, redirect to "/home". No sidebar or assistant on onboarding.
   if (location.pathname === '/onboarding') {
     if (profile) {
-      return <Navigate to="/" replace />;
+      return <Navigate to="/home" replace />;
     }
     return <Onboarding />;
+  }
+
+  // 3. For all other routes, require a profile (otherwise redirect to "/")
+  if (!profile) {
+    return <Navigate to="/" replace />;
   }
 
   return (
@@ -47,11 +58,11 @@ const AppLayout = () => {
         )}
         <div className="p-6 sm:p-8 max-w-6xl mx-auto">
           <Routes>
-            <Route path="/" element={<Home />} />
+            <Route path="/home" element={<Home />} />
             <Route path="/careers" element={<Careers />} />
             <Route path="/assessment" element={<Assessment />} />
             <Route path="/roadmap" element={<Roadmap />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route path="*" element={<Navigate to="/home" replace />} />
           </Routes>
         </div>
       </main>

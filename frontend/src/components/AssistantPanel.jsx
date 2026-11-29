@@ -31,6 +31,7 @@ export const AssistantPanel = ({ isOpen, onClose }) => {
 
   // Default quick chips based on current page
   const pageQuickChips = {
+    '/home': ["What should I do today?", "Summarise my progress", "Interview prep"],
     '/': ["What should I do today?", "Summarise my progress", "Interview prep"],
     '/careers': ["Why this match?", "Compare my top 2", "What will I learn?"],
     '/assessment': ["Give me a hint", "Explain this question", "How is this scored?"],
@@ -38,7 +39,7 @@ export const AssistantPanel = ({ isOpen, onClose }) => {
   };
 
   useEffect(() => {
-    setActiveQuickReplies(pageQuickChips[currentPage] || pageQuickChips['/']);
+    setActiveQuickReplies(pageQuickChips[currentPage] || pageQuickChips['/home'] || pageQuickChips['/']);
   }, [currentPage]);
 
   useEffect(() => {
@@ -110,7 +111,7 @@ export const AssistantPanel = ({ isOpen, onClose }) => {
             <span>LOCKIN Mentor</span>
           </h3>
           <p className="text-[11px] text-muted">
-            On: {currentPage === '/' ? 'Home' : currentPage.replace('/', '')}
+            On: {currentPage === '/home' || currentPage === '/' ? 'Home' : currentPage.replace('/', '')}
           </p>
         </div>
         <button
