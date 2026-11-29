@@ -5,6 +5,7 @@
   "description": "LockIn - Personalised career development platform",
   "scripts": {
     "dev": "npm --prefix frontend run dev",
+    "backend": "npm --prefix backend start",
     "build": "npm --prefix frontend run build",
     "preview": "npm --prefix frontend run preview"
   }

@@ -50,6 +50,24 @@ export async function generateAssessment(context = {}, count = 10) {
 
   // 1. Gather all asked IDs to avoid repeating
   const askedIds = new Set();
+
+  // If userId provided or in localStorage, fetch asked questions from database
+  const activeStudentId = context.userId || context.studentId || (typeof localStorage !== 'undefined' ? localStorage.getItem('lockin_user_id') : null);
+  if (activeStudentId) {
+    try {
+      const dbAssessments = await studentApi.getAssessments(activeStudentId);
+      if (Array.isArray(dbAssessments)) {
+        dbAssessments.forEach((row) => {
+          if (Array.isArray(row.askedQuestions)) {
+            row.askedQuestions.forEach((q) => {
+              if (typeof q === 'string') askedIds.add(q);
+              else if (q?.id) askedIds.add(q.id);
+            });
+          }
+        });
+      }
+    } catch {}
+  }
   
   // From context.askedQuestions / context.askedIds directly passed
   const directAsked = context.askedQuestions || context.askedIds;
@@ -279,3 +297,78 @@ export async function mentorChat({ message, context }) {
     quickReplies
   };
 }
+
+/**
+ * Backend Database API client
+ * Handles communication with the Express/SQLite backend.
+ * All functions return null or false on failure to allow silent localStorage fallback.
+ */
+export const studentApi = {
+  // POST /api/student body: { id, name, state }
+  async upsertStudent(id, name, state) {
+    try {
+      const res = await fetch(`${BASE_URL}/student`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, name, state })
+      });
+      if (!res.ok) return null;
+      return await res.json();
+    } catch (e) {
+      // Silently fall back
+      return null;
+    }
+  },
+
+  // GET /api/student/:id
+  async getStudent(id) {
+    try {
+      const res = await fetch(`${BASE_URL}/student/${id}`);
+      if (!res.ok) return null;
+      return await res.json(); // { state }
+    } catch (e) {
+      return null;
+    }
+  },
+
+  // PUT /api/student/:id/state body: { state }
+  async updateState(id, state) {
+    try {
+      const res = await fetch(`${BASE_URL}/student/${id}/state`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ state })
+      });
+      if (!res.ok) return null;
+      return await res.json();
+    } catch (e) {
+      return null;
+    }
+  },
+
+  // POST /api/student/:id/assessment body: { type, scores, askedQuestions }
+  async saveAssessment(id, { type, scores, askedQuestions }) {
+    try {
+      const res = await fetch(`${BASE_URL}/student/${id}/assessment`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type, scores, askedQuestions })
+      });
+      if (!res.ok) return null;
+      return await res.json();
+    } catch (e) {
+      return null;
+    }
+  },
+
+  // GET /api/student/:id/assessments
+  async getAssessments(id) {
+    try {
+      const res = await fetch(`${BASE_URL}/student/${id}/assessments`);
+      if (!res.ok) return [];
+      return await res.json();
+    } catch (e) {
+      return [];
+    }
+  }
+};

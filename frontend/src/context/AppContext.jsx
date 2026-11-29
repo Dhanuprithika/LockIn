@@ -1,7 +1,9 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
+import { studentApi } from '../api/api';
 
 const AppContext = createContext(null);
 const STORAGE_KEY = 'lockin_state';
+const USER_ID_KEY = 'lockin_user_id';
 
 const DEFAULT_STATE = {
   profile: null, // { name, education, year, interests: [], skills: [{name, level}] }
@@ -36,14 +38,66 @@ export const AppProvider = ({ children }) => {
     return DEFAULT_STATE;
   });
 
-  // Persist state changes
+  const [userId, setUserId] = useState(() => {
+    try {
+      return localStorage.getItem(USER_ID_KEY) || null;
+    } catch {
+      return null;
+    }
+  });
+
+  // Track whether initial hydration from backend has completed or was attempted
+  const hasHydratedRef = useRef(false);
+  const debounceTimerRef = useRef(null);
+
+  // 1. On App Load: if userId exists, hydrate from GET /api/student/:id
+  useEffect(() => {
+    if (hasHydratedRef.current) return;
+    hasHydratedRef.current = true;
+
+    const currentUserId = localStorage.getItem(USER_ID_KEY);
+    if (!currentUserId) return;
+
+    studentApi.getStudent(currentUserId).then((res) => {
+      if (res && res.state) {
+        setState((prev) => ({
+          ...prev,
+          ...res.state
+        }));
+        // Update localStorage to match backend
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, ...res.state }));
+        } catch {}
+      }
+    }).catch(() => {
+      // Silently fall back to localStorage
+    });
+  }, []);
+
+  // 2. Persist state changes: immediately to localStorage, debounced 800ms to backend
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch (e) {
       console.error('Failed to persist state:', e);
     }
-  }, [state]);
+
+    const currentUserId = userId || localStorage.getItem(USER_ID_KEY);
+    if (currentUserId && state.profile) {
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+      }
+      debounceTimerRef.current = setTimeout(() => {
+        studentApi.updateState(currentUserId, state).catch(() => {});
+      }, 800);
+    }
+
+    return () => {
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+      }
+    };
+  }, [state, userId]);
 
   // Streak update logic
   const recordActivity = () => {
@@ -64,14 +118,35 @@ export const AppProvider = ({ children }) => {
   };
 
   const updateProfile = (profileData) => {
-    setState((prev) => ({
-      ...prev,
+    // Check if we need to initialize userId on finish of onboarding
+    let activeId = userId || localStorage.getItem(USER_ID_KEY);
+    if (!activeId) {
+      try {
+        activeId = typeof crypto !== 'undefined' && crypto.randomUUID
+          ? crypto.randomUUID()
+          : 'user_' + Date.now() + '_' + Math.random().toString(36).substring(2, 9);
+      } catch {
+        activeId = 'user_' + Date.now();
+      }
+      try {
+        localStorage.setItem(USER_ID_KEY, activeId);
+      } catch {}
+      setUserId(activeId);
+    }
+
+    const nextState = {
+      ...state,
       profile: profileData,
-      weeklyHours: profileData.weeklyHours || prev.weeklyHours,
-      timelineWeeks: profileData.timelineWeeks || prev.timelineWeeks,
-      targetRole: profileData.targetRole !== undefined ? profileData.targetRole : prev.targetRole
-    }));
+      weeklyHours: profileData.weeklyHours || state.weeklyHours,
+      timelineWeeks: profileData.timelineWeeks || state.timelineWeeks,
+      targetRole: profileData.targetRole !== undefined ? profileData.targetRole : state.targetRole
+    };
+
+    setState(nextState);
     recordActivity();
+
+    // Call POST /api/student to upsert student in db
+    studentApi.upsertStudent(activeId, profileData.name || '', nextState).catch(() => {});
   };
 
   const setTargetRole = (role) => {
@@ -80,13 +155,15 @@ export const AppProvider = ({ children }) => {
   };
 
   const setAssessmentResults = ({ skillScores, gaps, insight, overallScore, askedIds = [] }) => {
+    const scores = skillScores.reduce((acc, curr) => ({ ...acc, [curr.skill]: curr.score }), {});
     const newEntry = {
       type: 'initial',
-      scores: skillScores.reduce((acc, curr) => ({ ...acc, [curr.skill]: curr.score }), {}),
+      scores,
       overallScore,
       askedIds,
       date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
     };
+
     setState((prev) => ({
       ...prev,
       skillScores,
@@ -95,6 +172,16 @@ export const AppProvider = ({ children }) => {
       assessmentHistory: [newEntry, ...prev.assessmentHistory]
     }));
     recordActivity();
+
+    // Call POST /api/student/:id/assessment to save in SQLite db
+    const activeId = userId || localStorage.getItem(USER_ID_KEY);
+    if (activeId) {
+      studentApi.saveAssessment(activeId, {
+        type: 'initial',
+        scores: { ...scores, overallScore },
+        askedQuestions: askedIds
+      }).catch(() => {});
+    }
   };
 
   const setRoadmap = (roadmap) => {
@@ -121,9 +208,10 @@ export const AppProvider = ({ children }) => {
   };
 
   const completeMilestoneCheck = ({ miniScore, updatedGaps, insight }) => {
+    const scores = { checkScore: miniScore };
     const newEntry = {
       type: 'milestone',
-      scores: { checkScore: miniScore },
+      scores,
       date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
     };
 
@@ -155,6 +243,16 @@ export const AppProvider = ({ children }) => {
       };
     });
     recordActivity();
+
+    // Call POST /api/student/:id/assessment
+    const activeId = userId || localStorage.getItem(USER_ID_KEY);
+    if (activeId) {
+      studentApi.saveAssessment(activeId, {
+        type: 'milestone',
+        scores,
+        askedQuestions: []
+      }).catch(() => {});
+    }
   };
 
   const setCurrentPage = (page) => {
@@ -174,6 +272,8 @@ export const AppProvider = ({ children }) => {
 
   const resetProfile = () => {
     localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(USER_ID_KEY);
+    setUserId(null);
     setState(DEFAULT_STATE);
   };
 
@@ -181,6 +281,7 @@ export const AppProvider = ({ children }) => {
     <AppContext.Provider
       value={{
         ...state,
+        userId,
         updateProfile,
         setTargetRole,
         setAssessmentResults,
