@@ -7,25 +7,27 @@ export default {
   theme: {
     extend: {
       colors: {
-        darkBg: {
-          main: '#0B1011',
-          sidebar: '#0D1314',
-          card: '#131B1C',
-          elevated: '#182324',
+        bg: '#0A0A0A',
+        card: '#141414',
+        border: '#222222',
+        text: '#F5F5F5',
+        muted: '#9CA3AF',
+        teal: {
+          DEFAULT: '#14B8A6',
+          hover: '#2DD4BF',
+          soft: 'rgba(20, 184, 166, 0.12)',
         },
-        tealAccent: {
-          DEFAULT: '#54D6C2',
-          hover: '#42BFA8',
-          secondary: '#2EAA9A',
-          subtle: '#193A37',
-        },
-        textPrimary: '#F3F5F2',
-        textSecondary: '#A7B3B0',
-        textMuted: '#778582',
-        borderMuted: '#293536',
+        amber: {
+          muted: '#D4A24C',
+          soft: 'rgba(212, 162, 76, 0.15)',
+        }
+      },
+      borderRadius: {
+        card: '12px',
+        btn: '10px',
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
       }
     },
   },
