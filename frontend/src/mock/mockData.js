@@ -63,6 +63,7 @@ export const MOCK_QUESTIONS = [
   {
     id: 'py1',
     skill: 'Python',
+    difficulty: 'medium',
     question: 'What is the average time complexity of looking up a key in a standard Python dictionary?',
     options: ['O(1)', 'O(n)', 'O(log n)', 'O(n^2)'],
     correctIndex: 0
@@ -70,6 +71,7 @@ export const MOCK_QUESTIONS = [
   {
     id: 'py2',
     skill: 'Python',
+    difficulty: 'fundamentals',
     question: 'Which built-in function returns an iterator of tuples pairing elements from each iterable?',
     options: ['map()', 'zip()', 'enumerate()', 'filter()'],
     correctIndex: 1
@@ -77,6 +79,7 @@ export const MOCK_QUESTIONS = [
   {
     id: 'py3',
     skill: 'Python',
+    difficulty: 'hard',
     question: 'How are function arguments passed in Python?',
     options: ['Pass by value only', 'Pass by reference only', 'Pass by assignment (object reference)', 'Pass by copy'],
     correctIndex: 2
@@ -84,6 +87,7 @@ export const MOCK_QUESTIONS = [
   {
     id: 'py4',
     skill: 'Python',
+    difficulty: 'fundamentals',
     question: 'What is the fundamental difference between a list and a tuple in Python?',
     options: ['Lists are immutable, tuples are mutable', 'Lists are mutable, tuples are immutable', 'Lists cannot store multiple data types', 'Tuples cannot be indexed'],
     correctIndex: 1
@@ -91,6 +95,7 @@ export const MOCK_QUESTIONS = [
   {
     id: 'py5',
     skill: 'Python',
+    difficulty: 'medium',
     question: 'What keyword turns a standard Python function into a generator?',
     options: ['yield', 'generate', 'return', 'next'],
     correctIndex: 0
@@ -98,6 +103,7 @@ export const MOCK_QUESTIONS = [
   {
     id: 'py6',
     skill: 'Python',
+    difficulty: 'hard',
     question: 'Which Python mechanism is responsible for preventing multiple native threads from executing Python bytecodes at once?',
     options: ['Garbage Collector (GC)', 'Global Interpreter Lock (GIL)', 'Process Lock (PL)', 'Asyncio Event Loop'],
     correctIndex: 1
@@ -105,6 +111,7 @@ export const MOCK_QUESTIONS = [
   {
     id: 'py7',
     skill: 'Python',
+    difficulty: 'fundamentals',
     question: 'What does the `*args` and `**kwargs` syntax in a function definition allow?',
     options: [
       'Variable positional arguments and variable keyword arguments',
@@ -117,6 +124,7 @@ export const MOCK_QUESTIONS = [
   {
     id: 'py8',
     skill: 'Python',
+    difficulty: 'fundamentals',
     question: 'What is the output of `[i * 2 for i in range(4) if i % 2 == 0]`?',
     options: ['[0, 2, 4, 6]', '[0, 4]', '[2, 6]', '[0, 2]'],
     correctIndex: 1
@@ -124,6 +132,7 @@ export const MOCK_QUESTIONS = [
   {
     id: 'py9',
     skill: 'Python',
+    difficulty: 'fundamentals',
     question: 'In Python, what is the purpose of the `__init__` method in a class?',
     options: ['To initialize an instance of the class', 'To destroy an object and free memory', 'To create a static method', 'To import parent class modules'],
     correctIndex: 0
@@ -131,6 +140,7 @@ export const MOCK_QUESTIONS = [
   {
     id: 'py10',
     skill: 'Python',
+    difficulty: 'hard',
     question: 'What happens when you use a mutable default argument like `def append_to(item, target=[])`?',
     options: [
       'A new list is created each time the function is invoked',
@@ -145,6 +155,7 @@ export const MOCK_QUESTIONS = [
   {
     id: 'stat1',
     skill: 'Statistics',
+    difficulty: 'medium',
     question: 'What does the p-value in a hypothesis test represent?',
     options: [
       'The probability that the null hypothesis is true',
@@ -157,6 +168,7 @@ export const MOCK_QUESTIONS = [
   {
     id: 'stat2',
     skill: 'Statistics',
+    difficulty: 'fundamentals',
     question: 'Which measure of central tendency is least sensitive to extreme outliers?',
     options: ['Mean', 'Median', 'Mode', 'Midrange'],
     correctIndex: 1
@@ -164,6 +176,7 @@ export const MOCK_QUESTIONS = [
   {
     id: 'stat3',
     skill: 'Statistics',
+    difficulty: 'fundamentals',
     question: 'If two events A and B are independent, what is the probability P(A and B)?',
     options: ['P(A) + P(B)', 'P(A) * P(B)', 'P(A) / P(B)', 'P(A) + P(B) - P(A or B)'],
     correctIndex: 1
@@ -171,6 +184,7 @@ export const MOCK_QUESTIONS = [
   {
     id: 'stat4',
     skill: 'Statistics',
+    difficulty: 'medium',
     question: 'According to the Central Limit Theorem, what distribution does the sample mean approach as sample size n grows large?',
     options: ['Uniform distribution', 'Normal distribution', 'Poisson distribution', 'Exponential distribution'],
     correctIndex: 1
@@ -178,6 +192,7 @@ export const MOCK_QUESTIONS = [
   {
     id: 'stat5',
     skill: 'Statistics',
+    difficulty: 'hard',
     question: 'What constitutes a Type I error in statistical hypothesis testing?',
     options: [
       'Rejecting a true null hypothesis (False Positive)',
@@ -190,6 +205,7 @@ export const MOCK_QUESTIONS = [
   {
     id: 'stat6',
     skill: 'Statistics',
+    difficulty: 'fundamentals',
     question: 'What is the relationship between Variance and Standard Deviation?',
     options: [
       'Standard Deviation is the square root of Variance',
@@ -202,6 +218,7 @@ export const MOCK_QUESTIONS = [
   {
     id: 'stat7',
     skill: 'Statistics',
+    difficulty: 'fundamentals',
     question: 'In a standard normal distribution (Z-distribution), what are the mean and standard deviation?',
     options: ['Mean = 0, Std Dev = 1', 'Mean = 1, Std Dev = 0', 'Mean = 0, Std Dev = 0', 'Mean = 100, Std Dev = 15'],
     correctIndex: 0
@@ -209,6 +226,7 @@ export const MOCK_QUESTIONS = [
   {
     id: 'stat8',
     skill: 'Statistics',
+    difficulty: 'medium',
     question: 'What does a Pearson correlation coefficient of -0.85 indicate?',
     options: [
       'A strong negative linear relationship between two variables',
@@ -221,6 +239,7 @@ export const MOCK_QUESTIONS = [
   {
     id: 'stat9',
     skill: 'Statistics',
+    difficulty: 'hard',
     question: 'What does Bayes theorem allow us to calculate?',
     options: [
       'Posterior probability from prior probability and likelihood',
@@ -233,6 +252,7 @@ export const MOCK_QUESTIONS = [
   {
     id: 'stat10',
     skill: 'Statistics',
+    difficulty: 'fundamentals',
     question: 'What is the interquartile range (IQR)?',
     options: [
       'The difference between the 75th percentile (Q3) and the 25th percentile (Q1)',
@@ -247,6 +267,7 @@ export const MOCK_QUESTIONS = [
   {
     id: 'sql1',
     skill: 'SQL',
+    difficulty: 'fundamentals',
     question: 'What is the primary difference between WHERE and HAVING clauses in SQL?',
     options: [
       'WHERE filters rows before aggregation; HAVING filters groups after aggregation',
@@ -259,6 +280,7 @@ export const MOCK_QUESTIONS = [
   {
     id: 'sql2',
     skill: 'SQL',
+    difficulty: 'fundamentals',
     question: 'Which SQL constraint uniquely identifies each record and does not allow NULL values?',
     options: ['FOREIGN KEY', 'UNIQUE', 'PRIMARY KEY', 'CHECK'],
     correctIndex: 2
@@ -266,6 +288,7 @@ export const MOCK_QUESTIONS = [
   {
     id: 'sql3',
     skill: 'SQL',
+    difficulty: 'fundamentals',
     question: 'What does a LEFT OUTER JOIN return?',
     options: [
       'Only records that have matching keys in both tables',
@@ -278,6 +301,7 @@ export const MOCK_QUESTIONS = [
   {
     id: 'sql4',
     skill: 'SQL',
+    difficulty: 'medium',
     question: 'What is the difference between UNION and UNION ALL in SQL?',
     options: [
       'UNION removes duplicate rows; UNION ALL retains all duplicates',
@@ -290,6 +314,7 @@ export const MOCK_QUESTIONS = [
   {
     id: 'sql5',
     skill: 'SQL',
+    difficulty: 'hard',
     question: 'Which window function assigns a rank with no gaps in ranking values for ties?',
     options: ['RANK()', 'DENSE_RANK()', 'ROW_NUMBER()', 'NTILE()'],
     correctIndex: 1
@@ -297,6 +322,7 @@ export const MOCK_QUESTIONS = [
   {
     id: 'sql6',
     skill: 'SQL',
+    difficulty: 'medium',
     question: 'Which SQL statement is used to remove all rows from a table quickly without logging individual row deletions?',
     options: ['DROP TABLE', 'TRUNCATE TABLE', 'DELETE ALL', 'REMOVE FROM'],
     correctIndex: 1
@@ -304,6 +330,7 @@ export const MOCK_QUESTIONS = [
   {
     id: 'sql7',
     skill: 'SQL',
+    difficulty: 'medium',
     question: 'What does an INDEX on a database table do?',
     options: [
       'Speeds up data retrieval operations at the cost of additional storage and slower writes',
@@ -316,6 +343,7 @@ export const MOCK_QUESTIONS = [
   {
     id: 'sql8',
     skill: 'SQL',
+    difficulty: 'fundamentals',
     question: 'How do you check for missing values in SQL?',
     options: ['WHERE column = NULL', 'WHERE column IS NULL', 'WHERE column == NIL', 'WHERE ISNULL(column) = FALSE'],
     correctIndex: 1
@@ -323,6 +351,7 @@ export const MOCK_QUESTIONS = [
   {
     id: 'sql9',
     skill: 'SQL',
+    difficulty: 'hard',
     question: 'What does the ACID property in relational databases stand for?',
     options: [
       'Atomicity, Consistency, Isolation, Durability',
@@ -335,6 +364,7 @@ export const MOCK_QUESTIONS = [
   {
     id: 'sql10',
     skill: 'SQL',
+    difficulty: 'hard',
     question: 'What is a Common Table Expression (CTE) in SQL defined with?',
     options: ['WITH keyword', 'CREATE VIEW keyword', 'USING keyword', 'DECLARE keyword'],
     correctIndex: 0

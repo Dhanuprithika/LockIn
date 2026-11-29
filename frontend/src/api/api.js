@@ -48,8 +48,19 @@ function shuffleArray(arr) {
 export async function generateAssessment(context = {}, count = 10) {
   await delay();
 
-  // Extract asked IDs from context.assessmentHistory
+  // 1. Gather all asked IDs to avoid repeating
   const askedIds = new Set();
+  
+  // From context.askedQuestions / context.askedIds directly passed
+  const directAsked = context.askedQuestions || context.askedIds;
+  if (Array.isArray(directAsked)) {
+    directAsked.forEach((item) => {
+      if (typeof item === 'string') askedIds.add(item);
+      else if (item?.id) askedIds.add(item.id);
+    });
+  }
+
+  // From context.assessmentHistory
   if (Array.isArray(context.assessmentHistory)) {
     context.assessmentHistory.forEach((item) => {
       if (Array.isArray(item.askedIds)) {
@@ -60,13 +71,22 @@ export async function generateAssessment(context = {}, count = 10) {
     context.assessmentHistory.askedIds.forEach((id) => askedIds.add(id));
   }
 
-  // Filter available questions excluding asked IDs
-  const availableQuestions = MOCK_QUESTIONS.filter((q) => !askedIds.has(q.id));
+  // 2. Determine last assessment score (if any)
+  let lastScore = null;
+  if (typeof context.lastScore === 'number') {
+    lastScore = context.lastScore;
+  } else if (Array.isArray(context.assessmentHistory) && context.assessmentHistory.length > 0) {
+    const latestInitial = context.assessmentHistory.find((h) => h.type === 'initial');
+    if (typeof latestInitial?.overallScore === 'number') {
+      lastScore = latestInitial.overallScore;
+    }
+  }
 
-  // Fallback to all questions if exhausted
+  // 3. Filter available questions excluding asked questions
+  const availableQuestions = MOCK_QUESTIONS.filter((q) => !askedIds.has(q.id));
   const pool = availableQuestions.length >= count ? availableQuestions : MOCK_QUESTIONS;
 
-  // Group by skill
+  // 4. Group by skill
   const bySkill = {
     Python: [],
     Statistics: [],
@@ -81,13 +101,40 @@ export async function generateAssessment(context = {}, count = 10) {
     }
   });
 
-  // Shuffle questions within each skill bucket
+  // 5. Adaptive difficulty sorting within each skill bucket
+  // If last score was >= 7: sort harder first ('hard' -> 'medium' -> 'fundamentals')
+  // If last score was < 5: sort easier fundamentals first ('fundamentals' -> 'medium' -> 'hard')
+  // Otherwise: uniform shuffle
+  const difficultyWeight = {
+    harder: { hard: 3, medium: 2, fundamentals: 1 },
+    easier: { fundamentals: 3, medium: 2, hard: 1 }
+  };
+
   const skills = Object.keys(bySkill);
   skills.forEach((skill) => {
-    bySkill[skill] = shuffleArray(bySkill[skill]);
+    // First shuffle within the bucket to maintain randomness among same-difficulty items
+    let bucket = shuffleArray(bySkill[skill]);
+
+    if (lastScore !== null && lastScore >= 7) {
+      // Bias slightly harder
+      bucket.sort((a, b) => {
+        const diffA = difficultyWeight.harder[a.difficulty] || 2;
+        const diffB = difficultyWeight.harder[b.difficulty] || 2;
+        return (diffB - diffA) + (Math.random() - 0.5) * 0.8;
+      });
+    } else if (lastScore !== null && lastScore < 5) {
+      // Bias easier with more fundamentals
+      bucket.sort((a, b) => {
+        const diffA = difficultyWeight.easier[a.difficulty] || 2;
+        const diffB = difficultyWeight.easier[b.difficulty] || 2;
+        return (diffB - diffA) + (Math.random() - 0.5) * 0.8;
+      });
+    }
+
+    bySkill[skill] = bucket;
   });
 
-  // Pick count questions mixing skills evenly
+  // 6. Pick count questions mixing skills evenly
   const selected = [];
   const basePerSkill = Math.floor(count / skills.length);
   let remainder = count % skills.length;
@@ -106,10 +153,10 @@ export async function generateAssessment(context = {}, count = 10) {
     selected.push(...remaining.slice(0, count - selected.length));
   }
 
-  // Shuffle the final question order
+  // 7. Shuffle the final question order
   const shuffledQuestions = shuffleArray(selected);
 
-  // Shuffle options for each question and update correctIndex
+  // 8. Shuffle options for each question and update correctIndex
   const questionsWithShuffledOptions = shuffledQuestions.map((q) => {
     const originalCorrectOption = q.options[q.correctIndex];
     const shuffledOptions = shuffleArray(q.options);
