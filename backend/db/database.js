@@ -1,34 +1,63 @@
-const Database = require('better-sqlite3');
+const { Pool } = require('pg');
 const path = require('path');
+require('dotenv').config({ path: path.resolve(__dirname, '..', '.env') });
+require('dotenv').config();
 
-const dbPath = path.resolve(__dirname, '..', 'lockin.db');
-const db = new Database(dbPath);
+const connectionString = process.env.DATABASE_URL;
 
-// Enable WAL mode for high performance
-db.pragma('journal_mode = WAL');
+const isSupabaseOrNeon =
+  connectionString &&
+  (connectionString.includes('supabase') || connectionString.includes('neon'));
 
-// 1. Create students table
-db.exec(`
-  CREATE TABLE IF NOT EXISTS students (
-    id TEXT PRIMARY KEY,
-    name TEXT,
-    state_json TEXT,
-    created_at TEXT,
-    updated_at TEXT
-  )
-`);
+const poolConfig = connectionString ? { connectionString } : {};
 
-// 2. Create assessments table
-db.exec(`
-  CREATE TABLE IF NOT EXISTS assessments (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    student_id TEXT,
-    type TEXT,
-    scores_json TEXT,
-    asked_questions_json TEXT,
-    created_at TEXT,
-    FOREIGN KEY(student_id) REFERENCES students(id)
-  )
-`);
+if (connectionString && (isSupabaseOrNeon || process.env.NODE_ENV === 'production')) {
+  poolConfig.ssl = { rejectUnauthorized: false };
+}
 
-module.exports = db;
+const pool = connectionString ? new Pool(poolConfig) : null;
+
+async function initDB() {
+  if (!connectionString || !pool) {
+    console.error('Database connection error: DATABASE_URL is not set.');
+    return;
+  }
+
+  try {
+    const client = await pool.connect();
+    try {
+      await client.query(`
+        CREATE TABLE IF NOT EXISTS students (
+          id TEXT PRIMARY KEY,
+          name TEXT,
+          state_json JSONB,
+          created_at TIMESTAMPTZ DEFAULT now(),
+          updated_at TIMESTAMPTZ DEFAULT now()
+        );
+      `);
+
+      await client.query(`
+        CREATE TABLE IF NOT EXISTS assessments (
+          id SERIAL PRIMARY KEY,
+          student_id TEXT REFERENCES students(id) ON DELETE CASCADE,
+          type TEXT,
+          scores_json JSONB,
+          asked_questions_json JSONB,
+          created_at TIMESTAMPTZ DEFAULT now()
+        );
+      `);
+
+      console.log('Database connected');
+    } finally {
+      client.release();
+    }
+  } catch (err) {
+    // Log error message only (never print the connection URL or passwords)
+    console.error('Database connection error:', err.message || err);
+  }
+}
+
+module.exports = {
+  pool,
+  initDB
+};

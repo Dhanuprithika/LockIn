@@ -75,6 +75,7 @@ desktop.ini
 *.sqlite3
 db.sqlite3
 lockin.db
+*.db
 
 # Test coverage
 coverage/
