@@ -92,7 +92,8 @@ function shuffleArray(arr) {
 router.post('/careers/recommend', async (req, res) => {
   const context = req.body || {};
   let recommendations = null;
-  let isRealGemini = false;
+  let source = 'fallback';
+  let fallbackReason = null;
 
   if (gemini.isGeminiConfigured) {
     const prompt = `You are an expert career counselor. Given this student profile:
@@ -108,21 +109,28 @@ Recommend top 3 career tracks. Return a JSON object with this exact schema:
     }
   ]
 }`;
-    const aiResult = await gemini.generateJSONWithRetry(prompt);
-    if (aiResult?.recommendations && Array.isArray(aiResult.recommendations) && aiResult.recommendations.length >= 3) {
-      recommendations = aiResult.recommendations.slice(0, 3);
-      isRealGemini = true;
+    const { data, error } = await gemini.generateJSONWithRetry(prompt);
+    if (data?.recommendations && Array.isArray(data.recommendations) && data.recommendations.length >= 3) {
+      recommendations = data.recommendations.slice(0, 3);
+      source = 'gemini';
+    } else {
+      fallbackReason = error || 'Invalid recommendation schema from Gemini';
     }
+  } else {
+    fallbackReason = 'GEMINI_API_KEY is not set or client uninitialized';
   }
 
   if (!recommendations) {
     recommendations = MOCK_CAREERS;
   }
 
+  console.log(`[AI] careers/recommend -> ${source}${fallbackReason ? ` (Reason: ${fallbackReason})` : ''}`);
+
   return res.json({
     recommendations,
-    isRealGemini,
-    offlineMode: !isRealGemini
+    source,
+    fallbackReason,
+    offlineMode: source === 'fallback'
   });
 });
 
@@ -141,7 +149,8 @@ router.post('/assessment/generate', async (req, res) => {
   }
 
   let questions = null;
-  let isRealGemini = false;
+  let source = 'fallback';
+  let fallbackReason = null;
 
   if (gemini.isGeminiConfigured && context.targetRole) {
     const prompt = `Generate ${count} diverse multiple-choice diagnostic questions to test readiness for the role "${context.targetRole}".
@@ -159,11 +168,15 @@ Output a JSON object with this schema:
     }
   ]
 }`;
-    const aiResult = await gemini.generateJSONWithRetry(prompt);
-    if (aiResult?.questions && Array.isArray(aiResult.questions) && aiResult.questions.length >= count) {
-      questions = aiResult.questions.slice(0, count);
-      isRealGemini = true;
+    const { data, error } = await gemini.generateJSONWithRetry(prompt);
+    if (data?.questions && Array.isArray(data.questions) && data.questions.length >= count) {
+      questions = data.questions.slice(0, count);
+      source = 'gemini';
+    } else {
+      fallbackReason = error || 'Invalid questions schema from Gemini';
     }
+  } else {
+    fallbackReason = !gemini.isGeminiConfigured ? 'GEMINI_API_KEY is not set' : 'Missing targetRole in context';
   }
 
   if (!questions) {
@@ -207,10 +220,13 @@ Output a JSON object with this schema:
     });
   }
 
+  console.log(`[AI] assessment/generate -> ${source}${fallbackReason ? ` (Reason: ${fallbackReason})` : ''}`);
+
   return res.json({
     questions,
-    isRealGemini,
-    offlineMode: !isRealGemini
+    source,
+    fallbackReason,
+    offlineMode: source === 'fallback'
   });
 });
 
@@ -252,19 +268,26 @@ router.post('/assessment/analyse', async (req, res) => {
   };
 
   let insight = `Prioritise ${gaps.weak[0] || 'core concepts'} this week to unlock milestone milestones faster.`;
-  let isRealGemini = false;
+  let source = 'fallback';
+  let fallbackReason = null;
 
   if (gemini.isGeminiConfigured) {
     const prompt = `Analyze this assessment diagnostic for a student aiming for "${context.targetRole || 'Software Engineer'}":
 Score: ${correctCount}/${questions.length}
 Skill Breakdown: ${JSON.stringify(skillScores)}
 Provide a single-sentence encouraging yet actionable insight.`;
-    const aiText = await gemini.generateText(prompt);
-    if (aiText) {
-      insight = aiText.trim();
-      isRealGemini = true;
+    const { data, error } = await gemini.generateText(prompt);
+    if (data) {
+      insight = data.trim();
+      source = 'gemini';
+    } else {
+      fallbackReason = error || 'Gemini text generation failed';
     }
+  } else {
+    fallbackReason = 'GEMINI_API_KEY is not set';
   }
+
+  console.log(`[AI] assessment/analyse -> ${source}${fallbackReason ? ` (Reason: ${fallbackReason})` : ''}`);
 
   return res.json({
     skillScores,
@@ -272,8 +295,9 @@ Provide a single-sentence encouraging yet actionable insight.`;
     overallScore: correctCount,
     summary: `You scored ${correctCount}/${questions.length || 10}. Strong in ${gaps.strong.join(', ') || 'foundations'}, but need targeted reinforcement in ${gaps.weak.concat(gaps.missing).join(', ') || 'advanced modules'}.`,
     insight,
-    isRealGemini,
-    offlineMode: !isRealGemini
+    source,
+    fallbackReason,
+    offlineMode: source === 'fallback'
   });
 });
 
@@ -284,7 +308,8 @@ router.post('/roadmap/generate', async (req, res) => {
   const { timelineWeeks = 12, weeklyHours = 10, targetRole = 'AI/ML Engineer' } = req.body;
 
   let roadmap = null;
-  let isRealGemini = false;
+  let source = 'fallback';
+  let fallbackReason = null;
 
   if (gemini.isGeminiConfigured) {
     const prompt = `Generate a ${timelineWeeks}-week learning roadmap for "${targetRole}" accommodating ${weeklyHours} hours/week.
@@ -304,11 +329,15 @@ Output a JSON object with this schema:
     ]
   }
 }`;
-    const aiResult = await gemini.generateJSONWithRetry(prompt);
-    if (aiResult?.roadmap?.milestones?.length) {
-      roadmap = aiResult.roadmap;
-      isRealGemini = true;
+    const { data, error } = await gemini.generateJSONWithRetry(prompt);
+    if (data?.roadmap?.milestones?.length) {
+      roadmap = data.roadmap;
+      source = 'gemini';
+    } else {
+      fallbackReason = error || 'Invalid roadmap schema from Gemini';
     }
+  } else {
+    fallbackReason = 'GEMINI_API_KEY is not set';
   }
 
   if (!roadmap) {
@@ -340,10 +369,13 @@ Output a JSON object with this schema:
     roadmap = { milestones };
   }
 
+  console.log(`[AI] roadmap/generate -> ${source}${fallbackReason ? ` (Reason: ${fallbackReason})` : ''}`);
+
   return res.json({
     roadmap,
-    isRealGemini,
-    offlineMode: !isRealGemini
+    source,
+    fallbackReason,
+    offlineMode: source === 'fallback'
   });
 });
 
@@ -356,40 +388,67 @@ router.post('/roadmap/adapt', async (req, res) => {
   let changes = [];
   let updatedGaps = { strong: ['Python', 'SQL'], weak: ['Statistics'], missing: [] };
   let insight = '';
-  let isRealGemini = false;
+  let source = 'fallback';
+  let fallbackReason = null;
 
-  if (miniScore <= 1) {
-    // Score was 1/3 -> add revision milestone
-    changes = [
-      'Inserted targeted reinforcement module before next milestone',
-      'Added guided concept walkthroughs and foundational exercises',
-      'Extended milestone schedule by 1 week to ensure mastery'
-    ];
-    insight = 'We noticed some foundational areas need review. We have added reinforcement tasks to ensure you succeed.';
-  } else if (miniScore >= 3) {
-    // Score was 3/3 -> shorten the plan / accelerate
-    changes = [
-      'Accelerated timeline: skipped redundant introductory exercises',
-      'Promoted advanced capstone tasks into upcoming milestone',
-      'Shortened overall plan duration by 1 week'
-    ];
-    insight = 'Outstanding work! You scored 3/3 on your milestone check. We have streamlined your schedule to advance faster.';
+  if (gemini.isGeminiConfigured) {
+    const prompt = `Student aiming for "${targetRole || 'Software Engineer'}" took a milestone quiz and scored ${miniScore}/3.
+Adapt their remaining roadmap.
+${miniScore <= 1 ? 'Because their score is 1/3 (or lower), add a revision/reinforcement milestone or tasks to strengthen weak topics before proceeding.' : ''}
+${miniScore >= 3 ? 'Because their score is 3/3, accelerate the timeline and shorten the plan by skipping duplicate basics.' : ''}
+Return a JSON object with:
+{
+  "changes": ["string explaining the change (e.g. revision milestone added or accelerated)"],
+  "updatedGaps": { "strong": ["string"], "weak": ["string"], "missing": ["string"] },
+  "insight": "string"
+}`;
+    const { data, error } = await gemini.generateJSONWithRetry(prompt);
+    if (data?.changes && Array.isArray(data.changes)) {
+      changes = data.changes;
+      if (data.updatedGaps) updatedGaps = data.updatedGaps;
+      if (data.insight) insight = data.insight;
+      source = 'gemini';
+    } else {
+      fallbackReason = error || 'Invalid adaptation schema from Gemini';
+    }
   } else {
-    // Score was 2/3
-    changes = [
-      'Reinforced Statistics & SQL exercises in upcoming weeks',
-      'Added practical query optimization tasks',
-      'Balanced project recommendation to match your pace'
-    ];
-    insight = 'Good milestone progress. Upcoming modules have been calibrated to your steady pace.';
+    fallbackReason = 'GEMINI_API_KEY is not set';
   }
+
+  if (source === 'fallback') {
+    if (miniScore <= 1) {
+      changes = [
+        'Inserted targeted reinforcement module before next milestone',
+        'Added guided concept walkthroughs and foundational exercises',
+        'Extended milestone schedule by 1 week to ensure mastery'
+      ];
+      insight = 'We noticed some foundational areas need review. We have added reinforcement tasks to ensure you succeed.';
+    } else if (miniScore >= 3) {
+      changes = [
+        'Accelerated timeline: skipped redundant introductory exercises',
+        'Promoted advanced capstone tasks into upcoming milestone',
+        'Shortened overall plan duration by 1 week'
+      ];
+      insight = 'Outstanding work! You scored 3/3 on your milestone check. We have streamlined your schedule to advance faster.';
+    } else {
+      changes = [
+        'Reinforced Statistics & SQL exercises in upcoming weeks',
+        'Added practical query optimization tasks',
+        'Balanced project recommendation to match your pace'
+      ];
+      insight = 'Good milestone progress. Upcoming modules have been calibrated to your steady pace.';
+    }
+  }
+
+  console.log(`[AI] roadmap/adapt -> ${source}${fallbackReason ? ` (Reason: ${fallbackReason})` : ''}`);
 
   return res.json({
     changes,
     updatedGaps,
     insight,
-    isRealGemini,
-    offlineMode: !isRealGemini
+    source,
+    fallbackReason,
+    offlineMode: source === 'fallback'
   });
 });
 
@@ -403,7 +462,8 @@ router.post('/agent/chat', async (req, res) => {
   let reply = "I'm your LOCKIN career mentor. I can help guide your learning, explain complex topics, or recalibrate your schedule.";
   let suggestAdapt = false;
   let quickReplies = ["What should I do today?", "Summarise my progress", "Interview prep"];
-  let isRealGemini = false;
+  let source = 'fallback';
+  let fallbackReason = null;
 
   if (gemini.isGeminiConfigured) {
     const prompt = `You are LOCKIN Mentor, an AI career companion for students.
@@ -413,14 +473,21 @@ User says: "${message}"
 Respond with a concise, encouraging mentor message (max 2-3 sentences).
 If user says they are stuck/confused, suggest checking their roadmap.`;
 
-    const aiText = await gemini.generateText(prompt);
-    if (aiText) {
-      reply = aiText.trim();
-      isRealGemini = true;
+    const { data, error } = await gemini.generateText(prompt);
+    if (data) {
+      reply = data.trim();
+      source = 'gemini';
+      if (lower.includes('stuck') || lower.includes('confused') || lower.includes('recalibrate')) {
+        suggestAdapt = true;
+      }
+    } else {
+      fallbackReason = error || 'Gemini chat generation failed';
     }
+  } else {
+    fallbackReason = 'GEMINI_API_KEY is not set';
   }
 
-  if (!isRealGemini) {
+  if (source === 'fallback') {
     if (lower.includes('stuck') || lower.includes('confused') || lower.includes('behind')) {
       reply = "It's completely normal to feel stuck on new concepts. Let's recalibrate your roadmap or break this milestone into smaller daily tasks.";
       suggestAdapt = true;
@@ -437,12 +504,15 @@ If user says they are stuck/confused, suggest checking their roadmap.`;
     }
   }
 
+  console.log(`[AI] agent/chat -> ${source}${fallbackReason ? ` (Reason: ${fallbackReason})` : ''}`);
+
   return res.json({
     reply,
     suggestAdapt,
     quickReplies,
-    isRealGemini,
-    offlineMode: !isRealGemini
+    source,
+    fallbackReason,
+    offlineMode: source === 'fallback'
   });
 });
 

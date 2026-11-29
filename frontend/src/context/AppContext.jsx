@@ -20,22 +20,60 @@ const DEFAULT_STATE = {
   streak: 0,
   lastActiveDate: null,
   insight: '',
-  currentPage: '/',
+  currentPage: '/home',
   chatHistory: [],
-  recommendationsCache: null
+  recommendationsCache: null,
+  careerRecs: []
 };
+
+/**
+ * Normalises raw/loaded state, merging with DEFAULT_STATE,
+ * deeply merging nested objects (like gaps), and ensuring correct types.
+ */
+function normalizeState(raw) {
+  if (!raw || typeof raw !== 'object') return { ...DEFAULT_STATE };
+
+  const gaps = raw.gaps && typeof raw.gaps === 'object' ? {
+    strong: Array.isArray(raw.gaps.strong) ? raw.gaps.strong : [],
+    weak: Array.isArray(raw.gaps.weak) ? raw.gaps.weak : [],
+    missing: Array.isArray(raw.gaps.missing) ? raw.gaps.missing : []
+  } : { ...DEFAULT_STATE.gaps };
+
+  return {
+    ...DEFAULT_STATE,
+    ...raw,
+    profile: raw.profile && typeof raw.profile === 'object' ? raw.profile : null,
+    weeklyHours: typeof raw.weeklyHours === 'number' ? raw.weeklyHours : DEFAULT_STATE.weeklyHours,
+    timelineWeeks: typeof raw.timelineWeeks === 'number' ? raw.timelineWeeks : DEFAULT_STATE.timelineWeeks,
+    targetRole: raw.targetRole || null,
+    assessmentHistory: Array.isArray(raw.assessmentHistory) ? raw.assessmentHistory : [],
+    gaps,
+    skillScores: Array.isArray(raw.skillScores) ? raw.skillScores : [],
+    roadmap: raw.roadmap && typeof raw.roadmap === 'object' ? raw.roadmap : null,
+    currentMilestone: typeof raw.currentMilestone === 'number' ? raw.currentMilestone : 1,
+    completedTasks: Array.isArray(raw.completedTasks) ? raw.completedTasks : [],
+    selectedProjects: raw.selectedProjects && typeof raw.selectedProjects === 'object' ? raw.selectedProjects : {},
+    streak: typeof raw.streak === 'number' ? raw.streak : 0,
+    lastActiveDate: raw.lastActiveDate || null,
+    insight: typeof raw.insight === 'string' ? raw.insight : '',
+    currentPage: raw.currentPage || '/home',
+    chatHistory: Array.isArray(raw.chatHistory) ? raw.chatHistory : [],
+    recommendationsCache: Array.isArray(raw.recommendationsCache) ? raw.recommendationsCache : null,
+    careerRecs: Array.isArray(raw.careerRecs) ? raw.careerRecs : []
+  };
+}
 
 export const AppProvider = ({ children }) => {
   const [state, setState] = useState(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
-        return JSON.parse(saved);
+        return normalizeState(JSON.parse(saved));
       }
     } catch (e) {
       console.warn('Failed to parse saved state:', e);
     }
-    return DEFAULT_STATE;
+    return { ...DEFAULT_STATE };
   });
 
   const [userId, setUserId] = useState(() => {
@@ -78,13 +116,11 @@ export const AppProvider = ({ children }) => {
 
     studentApi.getStudent(currentUserId).then((res) => {
       if (res && res.state) {
-        setState((prev) => ({
-          ...prev,
-          ...res.state
-        }));
-        // Update localStorage to match backend
+        const normalized = normalizeState(res.state);
+        setState(normalized);
+        // Update localStorage to match normalized backend state
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, ...res.state }));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
         } catch {}
       }
     }).catch(() => {
